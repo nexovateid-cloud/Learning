@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.netlify/
+dist-artifact/
+*.docx
+.DS_Store

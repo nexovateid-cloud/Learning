@@ -1,0 +1,23 @@
+{
+  "name": "nexovate-transformation-hub",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Nexovate Transformation Hub \u2014 Integrated Transformation Product Catalogue 2027",
+  "scripts": {
+    "local": "node scripts/local-server.mjs",
+    "dev": "netlify dev",
+    "seed:build": "node scripts/build-seed.mjs",
+    "test": "node --test tests/api.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "postgres": "^4.2.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@electric-sql/pglite-socket": "^0.3.1"
+  }
+}
