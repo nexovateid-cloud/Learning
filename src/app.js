@@ -160,6 +160,18 @@ async function flushEvents(){
   evBusy=false;
 }
 
+/* ================= tampilan: ukuran teks & mode ================= */
+const PREF = { fs: load("nx_fs","m"), th: load("nx_th","light") };
+const FS = { s:.9, m:1, l:1.14 };
+function applyPrefs(){ const d=document.documentElement; d.setAttribute("data-theme", PREF.th==="dark"?"dark":"light"); d.style.setProperty("--fs", FS[PREF.fs]||1); const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content = PREF.th==="dark"?"#0A1324":"#0B1F3A"; }
+function renderPrefs(){
+  const p=$("#pop"); if(!p) return;
+  p.innerHTML = `<h4>Ukuran teks</h4><div class="seg" role="group" aria-label="Ukuran teks">${[["s","Kecil"],["m","Sedang"],["l","Besar"]].map(([k,t])=>`<button data-act="pfs" data-v="${k}" class="${PREF.fs===k?"on":""}" aria-pressed="${PREF.fs===k}" style="font-size:${k==="s"?12:k==="m"?14:16}px">${t}</button>`).join("")}</div>
+   <h4>Mode tampilan</h4><div class="seg" role="group" aria-label="Mode tampilan">${[["light","Terang"],["dark","Gelap"]].map(([k,t])=>`<button data-act="pth" data-v="${k}" class="${PREF.th===k?"on":""}" aria-pressed="${PREF.th===k}">${t}</button>`).join("")}</div>`;
+}
+function togglePrefs(open){ const p=$("#pop"), b=$("#prefbtn"); if(!p) return; const o = open ?? p.hidden; p.hidden=!o; b.setAttribute("aria-expanded", String(o)); if(o){ renderPrefs(); const f=p.querySelector("button.on"); f&&f.focus(); } }
+applyPrefs();
+
 /* ================= toasts & modal ================= */
 function toast(msg, kind=""){ const t=document.createElement("div"); t.className="toast "+kind; t.setAttribute("role","status"); t.innerHTML=ic(kind==="e"?"info":"check")+`<span>${esc(msg)}</span>`; $("#toasts").append(t); setTimeout(()=>t.remove(),3800); }
 let lastFocus=null;
@@ -453,7 +465,7 @@ function vCatalog(r){
     <div class="tb">
      <div class="row"><b id="cnt" aria-live="polite">Menampilkan ${list.length} dari ${base.length} program.</b>${S.f.q?`<span class="chip">“${esc(S.f.q)}” <button class="btn g sm" style="min-height:24px;padding:0" data-act="clearq" aria-label="Hapus pencarian">${ic("x")}</button></span>`:""}</div>
      <div class="row">
-      <select class="in" style="width:auto;min-height:38px;font-size:14px" data-act="sort" aria-label="Urutkan">
+      <select class="in" style="width:auto;min-height:38px;font-size:calc(14px * var(--fs))" data-act="sort" aria-label="Urutkan">
        ${[["code","Kode A–Z"],["code-d","Kode Z–A"],["name","Nama A–Z"],["name-d","Nama Z–A"]].map(([v,t])=>`<option value="${v}" ${S.sort===v?"selected":""}>${t}</option>`).join("")}</select>
       <div class="seg" role="group" aria-label="Tampilan"><button class="${S.view==="grid"?"on":""}" data-act="view" data-v="grid">${ic("grid")} Grid</button><button class="${S.view==="table"?"on":""}" data-act="view" data-v="table">${ic("table")} Table</button></div>
       <button class="btn s sm" data-act="pdf">${ic("down")} Export PDF${S.sel.size?` (${S.sel.size})`:""}</button>
@@ -516,7 +528,7 @@ function vDetail(r){
    <section class="dsec sec" id="sh"><h3><span class="lt">H</span>Related Programs</h3><div class="grid">${rel.map(card).join("")||'<p class="mute">Belum ada program terkait.</p>'}</div></section>
   </div>
   <aside class="dside"><div class="card sticky" id="panel">
-    <span class="chip ${pl.cls} code" style="align-self:flex-start">${esc(p.code)}</span><b style="font-size:16px;line-height:1.3">${esc(p.name)}</b>
+    <span class="chip ${pl.cls} code" style="align-self:flex-start">${esc(p.code)}</span><b style="font-size:calc(16px * var(--fs));line-height:1.3">${esc(p.name)}</b>
     <div class="fl"><label for="dm">Metode pelaksanaan</label><select class="in" id="dm">${ms.map(m=>`<option>${m}</option>`).join("")}</select>
      <p class="small mute" id="dd" style="margin:6px 0 0">${esc(durFor(p,ms[0]))}</p></div>
     <div class="fl"><label for="dp">Jumlah peserta</label><input class="in" id="dp" type="number" min="1" inputmode="numeric" placeholder="mis. 30"></div>
@@ -550,7 +562,7 @@ function vJourney(){
   <div class="tabs" role="tablist">${[["integrated","Integrated Transformation Journey"],...Object.values(PIL).map(p=>[p.key,p.name+" Journey"])].map(([k,t])=>`<button role="tab" class="${v===k?"on":""}" data-act="jview" data-v="${k}">${t}</button>`).join("")}</div>
   <div class="card pad"><div class="road">${S.stages.map((s,i)=>`<button class="stg ${n===s.n?"on":""}" data-act="jstage" data-n="${s.n}" aria-pressed="${n===s.n}"><div class="dot">${s.n}${selCnt[i]?`<span class="sc">${selCnt[i]}</span>`:""}</div><span><b>${esc(s.name)}</b><small>${counts[i]} program</small></span></button>`).join("")}</div></div>
   <div class="g2 sec" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)">
-   <div class="card pad"><span class="chip">Tahap ${n}${pl?" · "+pl.name:""}</span><h3 style="font-size:22px;margin:8px 0">${esc(STAGES[n-1])}</h3>
+   <div class="card pad"><span class="chip">Tahap ${n}${pl?" · "+pl.name:""}</span><h3 style="font-size:calc(22px * var(--fs));margin:8px 0">${esc(STAGES[n-1])}</h3>
     <dl class="kv"><dt>Stage description</dt><dd>${esc(info.focus)}</dd><dt>Organizational challenge</dt><dd>${esc(info.challenge)}</dd><dt>Transformation objective</dt><dd>${esc(info.objective)}</dd><dt>Key deliverables</dt><dd>${esc(info.deliverables)}</dd><dt>Expected outcomes</dt><dd>${esc(info.outcomes)}</dd><dt>Success indicators</dt><dd>${esc(info.indicators)}</dd></dl></div>
    <div><h3>Relevant programs (${inStage.length})</h3>
     <div style="display:grid;gap:8px">${inStage.map(p=>`<label class="pick ${S.jsel.has(p.code)?"on":""}"><input type="checkbox" data-act="jsel" data-c="${esc(p.code)}" ${S.jsel.has(p.code)?"checked":""}><span><span class="chip ${pil(p).cls} code">${esc(p.code)}</span> <b>${esc(p.name)}</b><br><span class="small mute">${esc(p.level)} · ${METHOD_LABEL} · ${esc(p.duration==="TBC"?"Durasi TBC":p.duration)}</span><br><a class="small" href="#program-${esc(p.code.toLowerCase())}">Lihat detail</a></span></label>`).join("")||'<p class="mute">Tidak ada program di tahap ini untuk pilar terpilih.</p>'}</div></div>
@@ -634,7 +646,7 @@ function vCompare(){
   <div class="row" style="margin-bottom:12px">${ps.length<3?`<select class="in" style="max-width:420px" data-act="cmpadd" aria-label="Tambah program">${opts()}</select>`:""}<button class="btn p" data-act="cmpquote">${ic("send")} Ajukan Penawaran untuk Program Terpilih</button></div>
   <div class="card tw"><table class="t cmp"><thead><tr><th>Atribut</th>${ps.map(p=>`<th><span class="chip ${pil(p).cls} code">${esc(p.code)}</span>
     <div class="row" style="gap:4px;margin-top:8px"><button class="btn s sm" data-act="save" data-c="${esc(p.code)}">${ic("heart")} ${S.saved.has(p.code)?"Tersimpan":"Simpan"}</button><button class="btn g sm" data-act="cmpx" data-c="${esc(p.code)}">${ic("trash")} Hapus</button></div>
-    <select class="in" style="margin-top:6px;font-size:13px;min-height:36px" data-act="cmprep" data-c="${esc(p.code)}" aria-label="Ganti ${esc(p.code)}">${opts()}</select></th>`).join("")}</tr></thead>
+    <select class="in" style="margin-top:6px;font-size:calc(13px * var(--fs));min-height:36px" data-act="cmprep" data-c="${esc(p.code)}" aria-label="Ganti ${esc(p.code)}">${opts()}</select></th>`).join("")}</tr></thead>
   <tbody>${rows.map(([k,f])=>`<tr><th scope="row" style="position:static">${k}</th>${ps.map(p=>`<td>${f(p)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 
@@ -649,7 +661,7 @@ function vBundles(){
   const c=S.custom;
   return `<h2 class="h">Integrated Program Bundling</h2><p class="lead">Paket resmi dari katalog Nexovate. Output satu program menjadi input program berikutnya. Tidak ada diskon atau harga paket — semua melalui proposal.</p>
   ${c?customizer(c):""}
-  ${groups.map(([k,t])=>{ const bs=S.bundles.filter(b=>b.kind===k); return bs.length?`<section class="sec"><h3 style="font-size:19px">${t}</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(340px,1fr))">${bs.map(bundleCard).join("")}</div></section>`:""; }).join("")}`;
+  ${groups.map(([k,t])=>{ const bs=S.bundles.filter(b=>b.kind===k); return bs.length?`<section class="sec"><h3 style="font-size:calc(19px * var(--fs))">${t}</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(340px,1fr))">${bs.map(bundleCard).join("")}</div></section>`:""; }).join("")}`;
 }
 function bundleCard(b){
   const all=[...b.core,...b.optional].map(P).filter(Boolean);
@@ -666,9 +678,9 @@ function bundleCard(b){
 }
 function customizer(c){
   const d=bundleDays(c.items);
-  return `<section class="card pad" id="cust" style="border:2px solid var(--blue)"><div class="row" style="justify-content:space-between"><div><span class="chip">Customize</span><h3 style="font-size:20px;margin:6px 0 0">${esc(c.name)}</h3></div><button class="btn g sm" data-act="bclose">${ic("x")} Tutup</button></div>
+  return `<section class="card pad" id="cust" style="border:2px solid var(--blue)"><div class="row" style="justify-content:space-between"><div><span class="chip">Customize</span><h3 style="font-size:calc(20px * var(--fs));margin:6px 0 0">${esc(c.name)}</h3></div><button class="btn g sm" data-act="bclose">${ic("x")} Tutup</button></div>
    <div style="display:grid;gap:8px;margin-top:12px">${c.items.map((it,i)=>{ const p=P(it.code); return `<div class="pick" style="cursor:default;align-items:center;flex-wrap:wrap"><span class="chip ${pil(p).cls} code">${esc(p.code)}</span><b style="flex:1 1 220px">${esc(p.name)}</b>
-     <select class="in" style="width:auto;min-height:38px;font-size:14px" data-act="bmeth" data-i="${i}" aria-label="Metode ${esc(p.code)}">${methodsOf(p).map(m=>`<option ${m===it.method?"selected":""}>${m}</option>`).join("")}</select>
+     <select class="in" style="width:auto;min-height:38px;font-size:calc(14px * var(--fs))" data-act="bmeth" data-i="${i}" aria-label="Metode ${esc(p.code)}">${methodsOf(p).map(m=>`<option ${m===it.method?"selected":""}>${m}</option>`).join("")}</select>
      <span class="small mute" style="min-width:110px">${esc(daysFor(p,it.method)?daysFor(p,it.method)+" hari":"Durasi dikonfirmasi")}</span>
      <button class="btn g sm" data-act="bdel" data-i="${i}" aria-label="Hapus ${esc(p.code)}">${ic("trash")}</button></div>`; }).join("")||'<p class="mute">Paket kosong.</p>'}</div>
    <div class="row" style="margin-top:12px"><select class="in" style="max-width:420px" data-act="badd" aria-label="Tambah program"><option value="">+ Tambah program ke paket…</option>${pub().filter(p=>!c.items.some(i=>i.code===p.code)).map(p=>`<option value="${esc(p.code)}">${esc(p.code)} · ${esc(p.name)}</option>`).join("")}</select></div>
@@ -940,7 +952,7 @@ function admProducts(){
   return `<div class="row" style="margin-bottom:12px"><button class="btn p sm" data-act="pnew">${ic("plus")} Create product</button><button class="btn s sm" data-act="pexport">${ic("down")} Export catalogue (JSON)</button><button class="btn s sm" data-act="pimport">Import structured data</button></div>
   <div class="card tw"><table class="t"><thead><tr><th>Kode</th><th>Nama</th><th>Pilar</th><th>Metode / Durasi</th><th>Status</th><th>Featured</th><th>Action</th></tr></thead><tbody>
   ${S.products.map(p=>`<tr><td><b>${esc(p.code)}</b></td><td>${esc(p.name)}</td><td>${esc(pil(p).name.replace(" Transformation",""))}</td><td>${esc(p.method)} · ${esc(p.duration)}</td>
-   <td><select class="in" style="min-height:34px;font-size:13px;width:auto" data-act="pstatus" data-c="${esc(p.code)}">${["published","draft","archived"].map(s=>`<option ${p.status===s?"selected":""}>${s}</option>`).join("")}</select></td>
+   <td><select class="in" style="min-height:34px;font-size:calc(13px * var(--fs));width:auto" data-act="pstatus" data-c="${esc(p.code)}">${["published","draft","archived"].map(s=>`<option ${p.status===s?"selected":""}>${s}</option>`).join("")}</select></td>
    <td><input type="checkbox" data-act="pfeat" data-c="${esc(p.code)}" ${feat.includes(p.code)?"checked":""} aria-label="Featured ${esc(p.code)}"></td>
    <td><div class="row" style="gap:4px;flex-wrap:nowrap"><button class="btn s sm" data-act="pedit" data-c="${esc(p.code)}">${ic("edit")} Edit</button><button class="btn g sm" data-act="pdup" data-c="${esc(p.code)}">Duplicate</button></div></td></tr>`).join("")}</tbody></table></div>`;
 }
@@ -971,8 +983,8 @@ function admInquiries(){
   <div class="card tw"><table class="t stack"><thead><tr><th>Inquiry ID</th><th>Date</th><th>PIC</th><th>Company</th><th>Selected Programs</th><th>Participants</th><th>Delivery Method</th><th>Preferred Date</th><th>Relationship Officer</th><th>Status</th><th>Action</th></tr></thead><tbody>
   ${inq.map(q=>{ const L=leadOf(q); return `<tr><td><b>${esc(q.inquiryNumber)}</b></td><td>${esc(fmtDate(q.createdAt))}</td><td>${esc(q.customer&&q.customer.name)}</td><td>${esc(q.customer&&q.customer.company)}</td>
    <td>${esc((q.items||[]).map(i=>i.code).join(", "))}</td><td>${esc(q.participants||(q.items||[]).map(i=>i.participants).filter(Boolean).join(", ")||"—")}</td><td>${esc([...new Set((q.items||[]).map(i=>i.method))].join(", "))}</td><td>${esc(q.preferredDate||"—")}</td>
-   <td><select class="in" style="min-height:34px;font-size:13px" data-act="lro" data-n="${esc(q.inquiryNumber)}">${[...new Set([...S.officers,L.officer])].map(o=>`<option ${o===L.officer?"selected":""}>${esc(o)}</option>`).join("")}</select></td>
-   <td><select class="in" style="min-height:34px;font-size:13px" data-act="lst" data-n="${esc(q.inquiryNumber)}">${STATUSES.map(s=>`<option ${s===L.status?"selected":""}>${s}</option>`).join("")}</select></td>
+   <td><select class="in" style="min-height:34px;font-size:calc(13px * var(--fs))" data-act="lro" data-n="${esc(q.inquiryNumber)}">${[...new Set([...S.officers,L.officer])].map(o=>`<option ${o===L.officer?"selected":""}>${esc(o)}</option>`).join("")}</select></td>
+   <td><select class="in" style="min-height:34px;font-size:calc(13px * var(--fs))" data-act="lst" data-n="${esc(q.inquiryNumber)}">${STATUSES.map(s=>`<option ${s===L.status?"selected":""}>${s}</option>`).join("")}</select></td>
    <td><button class="btn s sm" data-act="iview" data-n="${esc(q.inquiryNumber)}">Detail</button></td></tr>`; }).join("")}</tbody></table></div>`;
 }
 function bars(rows, total){ const mx=Math.max(1,...rows.map(r=>r[1])); return rows.length?rows.map(([k,v])=>`<div class="hb"><span title="${esc(k)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(k)}</span><span class="tr"><i style="width:${v/mx*100}%"></i></span><span>${v}</span></div>`).join(""):`<p class="mute small">Belum ada data pada rentang ini.</p>`; }
@@ -997,11 +1009,15 @@ const csv = rows => rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`
 
 /* ================= events ================= */
 document.addEventListener("click", async e=>{
+  if (!e.target.closest(".prefw") && $("#pop") && !$("#pop").hidden) togglePrefs(false);
   const go=e.target.closest("[data-go]"); if (go){ e.preventDefault(); const r=go.dataset.go; closeModal(); if(r==="programs"){ S.f.q=""; $("#gq").value=""; if(curRoute().name==="overview"&&$("#pillars")) $("#pillars").scrollIntoView({behavior:"smooth"}); else { S._toPillars=true; location.hash="overview"; } return; } if(location.hash.slice(1)===r) route(); else location.hash=r; return; }
   const a=e.target.closest("[data-act]"); if(!a) return; const act=a.dataset.act, c=a.dataset.c;
   if (a.tagName==="INPUT"||a.tagName==="SELECT"||a.tagName==="TEXTAREA") return;
   switch(act){
    case "menu": $("#app").classList.toggle("open"); break;
+   case "prefs": togglePrefs(); break;
+   case "pfs": PREF.fs=a.dataset.v; save("nx_fs",PREF.fs); applyPrefs(); renderPrefs(); break;
+   case "pth": PREF.th=a.dataset.v; save("nx_th",PREF.th); applyPrefs(); renderPrefs(); break;
    case "scrim": $("#app").classList.remove("open"); break;
    case "collapse": { const v=!$("#app").classList.contains("col"); $("#app").classList.toggle("col",v); save("nx_col",v); break; }
    case "reload": location.reload(); break;
@@ -1119,7 +1135,7 @@ document.addEventListener("input", e=>{
   if (a.dataset && a.dataset.act==="fdt"){ S.fd[a.dataset.k]=a.value; const b=document.querySelector('[data-act="fnext"]'); if(b&&S.fd.step===2) b.disabled=!(S.fd.ch.length||S.fd.other.trim()); }
 });
 document.addEventListener("submit", e=>{ if(e.target.id==="alform"){ e.preventDefault(); adminLogin($("#aem").value.trim().toLowerCase(), $("#apw").value); return; } if(e.target.id==="pform"){ e.preventDefault(); submitProposal(); } if(e.target.id==="gsearch"){ e.preventDefault(); S.f.q=$("#gq").value; if(!["programs","pillar"].includes(curRoute().name)) location.hash="programs"; else rerender(); } });
-document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeModal(); $("#app").classList.remove("open"); } });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ if($("#pop")&&!$("#pop").hidden){ togglePrefs(false); $("#prefbtn").focus(); } closeModal(); $("#app").classList.remove("open"); } });
 let qT=null; $("#gq").addEventListener("input",()=>{ clearTimeout(qT); qT=setTimeout(()=>{ S.f.q=$("#gq").value; if(["programs","pillar"].includes(curRoute().name)) rerender(); },250); });
 function rerender(){ const y=scrollY; const fo=document.activeElement&&document.activeElement.id; const r=curRoute(); const m=$("#main");
   const fn={overview:vOverview,programs:vCatalog,pillar:vCatalog,detail:vDetail,journey:vJourney,finder:vFinder,bundles:vBundles,compare:vCompare,saved:vSaved,cart:vCart,proposal:vProposal,about:vAbout,faq:vFaq,contact:vContact,privacy:vPrivacy,admin:vAdmin}[r.name]||vOverview;
