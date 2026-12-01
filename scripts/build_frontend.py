@@ -10,5 +10,11 @@ if "--artifact" in sys.argv:
     (out / "index.html").write_text(html.replace("<script>const LOGO=", '<script>window.__NX_MODE="claude";</script>\n<script>const LOGO=', 1))
     shutil.copy(R / "public/catalog.json", out / "catalog.json")
 else:
-    (R / "public/index.html").write_text(html.replace("<title>", '<link rel="icon" href="favicon.png">\n<title>', 1))
+    import os
+    base = os.environ.get("SITE_URL", "https://nexovateid-cloud.github.io/Learning/").rstrip("/") + "/"
+    head = ('<link rel="icon" type="image/png" href="favicon.png">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">\n'
+            f'<meta property="og:url" content="{base}">\n<meta property="og:image" content="{base}og-image.png">\n'
+            '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
+            '<meta name="twitter:card" content="summary_large_image">\n<title>')
+    (R / "public/index.html").write_text(html.replace("<title>", head, 1))
 print("ok")

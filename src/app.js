@@ -321,7 +321,7 @@ function renderShell(again){
   const col = load("nx_col",false);
   const app = $("#app"); app.classList.toggle("col", !!col);
   $("#side").innerHTML = `
-   <div class="brand"><img src="${LOGO}" alt="Nexovate"><span class="mk">${ic("spark")}</span></div>
+   <div class="brand"><img src="${LOGO}" alt="Nexovate" width="94" height="30" decoding="async"><span class="mk">${ic("spark")}</span></div>
    ${NAV.map(([h,items])=>`<div class="navh">${h}</div><nav class="nav" aria-label="${h}">${items.map(([r,i,t])=>`<button data-go="${r}" title="${t}">${ic(i)}<span>${t}</span>${r==="cart"?`<b class="badge" data-count="cart"></b>`:r==="saved"?`<b class="badge" data-count="saved"></b>`:r==="compare"?`<b class="badge" data-count="cmp"></b>`:""}</button>`).join("")}</nav>`).join("")}
    ${S.isAdmin?`<div class="navh">INTERNAL</div><nav class="nav"><button data-go="admin">${ic("lock")}<span>Admin Portal</span></button></nav>`:""}
    <div class="ro" style="margin-top:18px"><b>${RO.name}</b><small>Relationship Officer · Nexovate</small><p>Butuh bantuan memilih program yang tepat untuk organisasi Anda?</p><button class="btn wa sm" style="width:100%" data-act="consult">${ic("wa")} Konsultasikan Kebutuhan Anda</button></div>`;
