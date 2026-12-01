@@ -11,7 +11,7 @@ if "--artifact" in sys.argv:
     shutil.copy(R / "public/catalog.json", out / "catalog.json")
 else:
     import os
-    base = os.environ.get("SITE_URL", "https://nexovateid-cloud.github.io/Learning/").rstrip("/") + "/"
+    base = os.environ.get("SITE_URL", "https://katalog.nexovate.id/").rstrip("/") + "/"
     head = ('<link rel="icon" type="image/png" href="favicon.png">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">\n'
             f'<meta property="og:url" content="{base}">\n<meta property="og:image" content="{base}og-image.png">\n'
             '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
